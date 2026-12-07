@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { OASISClient } from '@oasisomniverse/web4-api';
+import { environment } from '../../../environments/environment';
 
 export interface OasisSession {
   avatarId: string;
@@ -9,7 +10,7 @@ export interface OasisSession {
 
 @Injectable({ providedIn: 'root' })
 export class OasisService {
-  private readonly API = 'https://api.web4.oasisomniverse.one';
+  private readonly API = environment.web4ApiUrl;
   private readonly SESSION_KEY = 'oasis_ghn_session';
 
   session = signal<OasisSession | null>(this._loadSession());
@@ -24,9 +25,16 @@ export class OasisService {
 
   async login(username: string, password: string): Promise<void> {
     const oasis = new OASISClient({ baseUrl: this.API });
-    const result: any = await oasis.auth.login({ username, password });
-    const karma: any = await oasis.karma.getKarmaForAvatar({ avatarId: result.avatarId });
-    const sess: OasisSession = { avatarId: result.avatarId, username, karma: karma.total ?? 0 };
+    const result = await oasis.auth.login({ username, password });
+    const authenticated = result.session;
+    if (result.isError || !authenticated?.avatarId || !authenticated.jwtToken) {
+      throw new Error(result.message || 'No avatar session was returned.');
+    }
+    const karma = await oasis.karma.getKarmaForAvatar({ avatarId: authenticated.avatarId });
+    if (karma.isError || typeof karma.result !== 'number') {
+      throw new Error(karma.message || 'Could not load avatar Karma.');
+    }
+    const sess: OasisSession = { avatarId: authenticated.avatarId, username: authenticated.username || username, karma: karma.result };
     sessionStorage.setItem(this.SESSION_KEY, JSON.stringify(sess));
     this.session.set(sess);
   }

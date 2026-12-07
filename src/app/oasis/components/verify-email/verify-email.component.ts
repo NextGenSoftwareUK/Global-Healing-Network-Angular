@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OASISClient } from '@oasisomniverse/web4-api';
@@ -38,7 +39,7 @@ export class VerifyEmailComponent {
   async resend() {
     this.loading.set(true); this.error.set(''); this.sent.set(false);
     try {
-      const oasis = new OASISClient({ baseUrl: 'https://api.web4.oasisomniverse.one' });
+      const oasis = new OASISClient({ baseUrl: environment.web4ApiUrl });
       await (oasis.auth as any).resendVerificationEmail();
       this.sent.set(true);
     } catch (e: any) {

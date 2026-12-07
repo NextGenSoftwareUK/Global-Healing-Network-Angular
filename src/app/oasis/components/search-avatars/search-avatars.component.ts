@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -63,7 +64,7 @@ export class SearchAvatarsComponent {
   query = '';
   loading = signal(false); error = signal(''); searched = signal(false);
   results = signal<AvatarResult[]>([]);
-  private readonly API = 'https://api.web4.oasisomniverse.one';
+  private readonly API = environment.web4ApiUrl;
 
   async search() {
     if (!this.query.trim()) return;

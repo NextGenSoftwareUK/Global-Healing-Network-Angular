@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component, signal, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -58,7 +59,7 @@ export class ResetPasswordComponent {
     if (this.password.length < 6) { this.error.set('Password must be at least 6 characters.'); return; }
     this.loading.set(true); this.error.set('');
     try {
-      const oasis = new OASISClient({ baseUrl: 'https://api.web4.oasisomniverse.one' });
+      const oasis = new OASISClient({ baseUrl: environment.web4ApiUrl });
       await (oasis.auth as any).resetPassword({ password: this.password });
       this.done.set(true);
     } catch (e: any) {
